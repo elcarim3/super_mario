@@ -1,0 +1,19 @@
+#pragma once
+
+#include <QPixmap>
+
+namespace biv {
+	class QtUIObject {
+		public:
+			virtual QPixmap get_sprite() const noexcept = 0;
+			virtual bool is_tiled() const noexcept { return false; }
+
+			virtual int get_bottom() const noexcept = 0;
+			virtual int get_height() const noexcept = 0;
+			virtual int get_left() const noexcept = 0;
+			virtual int get_right() const noexcept = 0;
+			virtual int get_top() const noexcept = 0;
+
+			virtual ~QtUIObject() = default;
+	};
+}

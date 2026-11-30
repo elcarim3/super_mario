@@ -1,6 +1,7 @@
 #include "game.hpp"
 
 #include <algorithm>
+#include <iostream>
 
 using biv::Game;
 
@@ -20,6 +21,10 @@ void Game::add_mario(Mario* obj) {
 
 void Game::add_movable(Movable* obj) {
 	movable_objs.push_back(obj);
+}
+
+void Game::add_movable_vehicle(Movable* obj) {
+	movable_vehicle.push_back(obj);
 }
 
 void Game::add_static_obj(Rect* obj) {
@@ -114,6 +119,38 @@ void Game::move_objs_vertically() noexcept {
 	}
 }
 
+void Game::move_mario_with_vehicles() noexcept {
+	if (mario == nullptr || !mario->is_active()) {
+		return;
+	}
+
+	const Rect mario_rect = mario->get_rect();
+
+	// std::cerr << "vehicles=" << movable_vehicle.size() << std::endl;   // temp
+
+	for (Movable* vehicle : movable_vehicle) {
+		// std::cerr << "  coll=" << mario->has_collision(vehicle)         // temp
+		//           << " veh_h=" << vehicle->get_hspeed()                // temp
+		//           << " mb=" << mario_rect.get_y() + mario_rect.get_height()  // temp
+		//           << " vt=" << vehicle->get_y() << std::endl;          // temp
+	
+		if (mario->has_collision(vehicle)) {
+			const float vehicle_speed = vehicle->get_hspeed();
+			if (vehicle_speed != 0) {
+				const float vehicle_top = vehicle->get_y();
+				const float mario_bottom = mario_rect.get_y() + mario_rect.get_height();
+				const bool stands_on = (mario_bottom > vehicle_top - 0.01f &&
+										mario_bottom < vehicle_top + 1.0f);
+				if (stands_on) {
+					mario->set_hspeed(vehicle_speed);
+					return;
+				}
+			}
+		}
+	}
+	mario->set_hspeed(0);
+}
+
 void Game::remove_collisionable(Collisionable* obj) {
 	remove_obj(collisionable_objs, obj);
 }
@@ -134,6 +171,7 @@ void Game::remove_objs() {
 	collisionable_objs.clear();
 	map_movable_objs.clear();
 	movable_objs.clear();
+	movable_vehicle.clear();
 	static_objs.clear();
 	remove_mario();
 }

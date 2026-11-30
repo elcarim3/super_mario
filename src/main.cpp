@@ -19,8 +19,8 @@
 	- Приведите примеры кода, отображающие этот прицип.
 */
 #include <thread>
+#include <chrono>
 
-#include "console_ui_factory.hpp"
 #include "first_level.hpp"
 #include "game.hpp"
 #include "game_level.hpp"
@@ -30,40 +30,41 @@
 #include "os_control_settings.hpp"
 #include "ui_factory.hpp"
 
-#ifdef WINDOWS_CONSOLE
-	#include "windows_control_settings.hpp"
-	#include "windows_keyboard.hpp"
+#if defined(QT_UI)
+	#include "qt_app_factory.hpp"
+#elif defined(WINDOWS_CONSOLE)
+	#include "windows_app_factory.hpp"
 #elif defined(LINUX_CONSOLE)
-	#include "linux_control_settings.hpp"
-	#include "linux_keyboard.hpp"
-	#include "ncurses.h"
+	#include "linux_app_factory.hpp"
 #endif
 
-int main() {
+int main(int argc, char* argv[]) {
 	// 1. Установка параметров игры
 	using namespace std::chrono_literals;
+
 	
 	const int map_height = 30;
 	const int map_weight = 200;
-	auto frame_delay = std::chrono::milliseconds(0);
-	
-	biv::OSControlSettings* control_settings = nullptr;
-	biv::KeyBoard* keyboard = nullptr;
-	#ifdef WINDOWS_CONSOLE
-		control_settings = new biv::WindowsControlSettings();
-		keyboard = new biv::WindowsKeyBoard();
-		frame_delay = std::chrono::milliseconds(10);
+
+	#if defined(QT_UI)
+		biv::QtAppFactory app_factory;
+	#elif defined(WINDOWS_CONSOLE)
+		biv::WindowsAppFatory app_factory;
 	#elif defined(LINUX_CONSOLE)
-		control_settings = new biv::LinuxControlSettings(map_height, map_weight);
-		keyboard = new biv::LinuxKeyboard();
-		frame_delay = std::chrono::milliseconds(50);
+		biv::LinuxAppFactory app_factory;
 	#endif
+
+	app_factory.init_application(argc, argv);
+
+	biv::OSControlSettings* control_settings = app_factory.create_control_settings(map_height, map_weight);
+	biv::KeyBoard* keyboard = app_factory.create_keyboard();
+	const std::chrono::milliseconds frame_delay = app_factory.get_frame_delay();
 	
 	control_settings->init();
 	keyboard->on();
 	
 	biv::Game game;
-	biv::UIFactory* ui_factory = new biv::ConsoleUIFactory(&game);
+	biv::UIFactory* ui_factory = app_factory.create_ui_factory(&game); 
 	biv::GameMap* game_map = ui_factory->get_game_map(map_height, map_weight);
 	biv::GameLevel* game_level = new biv::FirstLevel(ui_factory);
 	biv::Mario* mario = ui_factory->get_mario();
@@ -90,6 +91,16 @@ int main() {
 			case biv::UserInput::MARIO_JUMP:
 				mario->jump();
 				break;
+			case biv::UserInput::NEXT_LEVEL:
+				if (!game_level->is_final()) {
+					game_level = game_level->get_next();
+					mario = ui_factory->get_mario();
+					std::this_thread::sleep_for(1000ms);
+					keyboard->off();
+					keyboard->on();
+					game.start_level();
+				}
+				break;
 			case biv::UserInput::EXIT:
 				game.finish();
 				break;
@@ -100,6 +111,7 @@ int main() {
 		game.check_horizontally_static_collisions();
 		
 		game.move_objs_vertically();
+		game.move_mario_with_vehicles();  
 		game.check_mario_collision();
 		game.check_vertically_static_collisions();
 		

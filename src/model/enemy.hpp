@@ -19,8 +19,11 @@ namespace biv {
 			Rect get_rect() const noexcept override;
 			Speed get_speed() const noexcept override;
 
-			void process_horizontal_static_collision(Rect*) noexcept override;
-			void process_mario_collision(Collisionable*) noexcept override;
-			void process_vertical_static_collision(Rect*) noexcept override;
+
+			virtual void move_horizontally() noexcept = 0;
+			virtual void move_vertically() noexcept;
+			virtual void process_horizontal_static_collision(Rect*) noexcept = 0;
+			virtual void process_mario_collision(Collisionable*) noexcept = 0;
+			virtual void process_vertical_static_collision(Rect*) noexcept = 0;
 	};
 }

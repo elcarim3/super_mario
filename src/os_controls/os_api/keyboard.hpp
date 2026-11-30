@@ -6,6 +6,7 @@ namespace biv {
 		MAP_LEFT,
 		MAP_RIGHT,
 		MARIO_JUMP,
+		NEXT_LEVEL,
 		NO_INPUT
 	};
 

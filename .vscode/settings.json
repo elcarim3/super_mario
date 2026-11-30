@@ -1,0 +1,4 @@
+{
+	"cmake.sourceDirectory": "${workspaceFolder}/src",
+	"C_Cpp.default.compileCommands": "${workspaceFolder}/compile_commands.json"
+}

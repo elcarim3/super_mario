@@ -19,6 +19,7 @@ namespace biv {
 			std::vector<Rect*> static_objs;
 			std::vector<Collisionable*> collisionable_objs;
 			std::vector<Movable*> movable_objs;
+			std::vector<Movable*> movable_vehicle;
 			
 			Mario* mario = nullptr;
 			
@@ -33,6 +34,8 @@ namespace biv {
 			void add_mario(Mario*);
 			void add_movable(Movable*);
 			void add_static_obj(Rect*);
+			void add_movable_vehicle(Movable*);
+
 			
 			void check_horizontally_static_collisions() noexcept;
 			void check_mario_collision();
@@ -48,6 +51,7 @@ namespace biv {
 			void move_map_right() noexcept;
 			void move_objs_horizontally() noexcept;
 			void move_objs_vertically() noexcept;
+			void move_mario_with_vehicles() noexcept;
 			
 			void remove_collisionable(Collisionable*);
 			void remove_map_movable(MapMovable*);

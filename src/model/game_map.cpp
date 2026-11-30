@@ -12,3 +12,4 @@ bool GameMap::is_below_map(const int y) const noexcept {
 bool GameMap::is_on_map(const int x, const int y) const noexcept {
 	return x >=0 && x < width && y >= 0 && y < height;
 }
+	

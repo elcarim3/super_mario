@@ -2,6 +2,7 @@ target_sources(${PROJECT_NAME}
 	PRIVATE
 		windows_control_settings.cpp
 		windows_keyboard.cpp
+		windows_app_factory.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

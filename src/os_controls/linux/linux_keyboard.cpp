@@ -21,6 +21,8 @@ biv::UserInput LinuxKeyboard::get_user_input() {
 			return UserInput::MARIO_JUMP;
 		case 'q':
 			return UserInput::EXIT;
+		case 'n':
+			return UserInput::NEXT_LEVEL;
 	}
     
 	switch (prev_input) {

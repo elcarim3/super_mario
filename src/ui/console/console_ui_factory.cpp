@@ -11,8 +11,11 @@ void ConsoleUIFactory::clear_data() {
 	mario = nullptr;
 	boxes.clear();
 	full_boxes.clear();
+	flying_platforms.clear();
 	ships.clear();
-	enemies.clear();
+	ground_enemies.clear();
+	jumping_enemies.clear();
+	flying_enemies.clear();
 	moneys.clear();
 }
 
@@ -26,15 +29,37 @@ void ConsoleUIFactory::create_box(
 	game_map->add_obj(box);
 }
 
-void ConsoleUIFactory::create_enemy(
+void ConsoleUIFactory::create_ground_enemy(
 	const Coord& top_left, const int width, const int height
 ) {
-	ConsoleEnemy* enemy = new ConsoleEnemy(top_left, width, height);
-	enemies.push_back(enemy);
+	ConsoleGroundEnemy* enemy = new ConsoleGroundEnemy(top_left, width, height);
+	ground_enemies.push_back(enemy);
 	game->add_map_movable(enemy);
 	game->add_movable(enemy);
 	game->add_collisionable(enemy);
 	game_map->add_obj(enemy);
+}
+
+void ConsoleUIFactory::create_jumping_enemy(
+	const Coord& top_left, const int width, const int height
+) {
+	ConsoleJumpingEnemy* jumping_enemy = new ConsoleJumpingEnemy(top_left, width, height);
+	jumping_enemies.push_back(jumping_enemy);
+	game->add_map_movable(jumping_enemy);
+	game->add_movable(jumping_enemy);
+	game->add_collisionable(jumping_enemy);
+	game_map->add_obj(jumping_enemy);
+}
+
+void ConsoleUIFactory::create_flying_enemy(
+	const Coord& top_left, const int width, const int height
+) {
+	ConsoleFlyingEnemy* flying_enemy = new ConsoleFlyingEnemy(top_left, width, height);
+	flying_enemies.push_back(flying_enemy);
+	game->add_map_movable(flying_enemy);
+	game->add_movable(flying_enemy);
+	game->add_collisionable(flying_enemy);
+	game_map->add_obj(flying_enemy);
 }
 
 void ConsoleUIFactory::create_full_box(
@@ -46,6 +71,18 @@ void ConsoleUIFactory::create_full_box(
 	game->add_map_movable(full_box);
 	game->add_static_obj(full_box);
 	game_map->add_obj(full_box);
+}
+
+void ConsoleUIFactory::create_flying_platform(
+	const Coord& top_left, const int width, const int height
+) {
+	ConsoleFlyingPlatform* platform = new ConsoleFlyingPlatform(top_left, width, height);
+	flying_platforms.push_back(platform);
+	game->add_map_movable(platform);
+	game->add_movable(platform);
+	game->add_static_obj(platform);
+	game->add_movable_vehicle(platform);
+	game_map->add_obj(platform);
 }
 
 void ConsoleUIFactory::create_mario(

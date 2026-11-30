@@ -1,29 +1,28 @@
-#include "enemy.hpp"
+#include "ground_enemy.hpp"
 
-#include "map_movable.hpp"
+using biv::GroundEnemy;
 
-using biv::Enemy;
-
-Enemy::Enemy(const Coord& top_left, const int width, const int height) 
-	: RectMapMovableAdapter(top_left, width, height) {
-	vspeed = 0;
+GroundEnemy::GroundEnemy(const Coord& top_left, const int width, const int height) 
+	: Enemy(top_left, width, height) {
 	hspeed = 0.2;
+    vspeed = 0;
 }
 
-biv::Rect Enemy::get_rect() const noexcept {
-	return {top_left, width, height};
+void GroundEnemy::move_horizontally() noexcept {
+    top_left.x += hspeed;
 }
 
-biv::Speed Enemy::get_speed() const noexcept {
-	return {vspeed, hspeed};
+void GroundEnemy::move_vertically() noexcept {
+    vspeed += V_ACCELERATION;
+    top_left.y += vspeed;
 }
 
-void Enemy::process_horizontal_static_collision(Rect* obj) noexcept {
+void GroundEnemy::process_horizontal_static_collision(Rect* obj) noexcept {
 	hspeed = -hspeed;
 	move_horizontally();
 }
 
-void Enemy::process_mario_collision(Collisionable* mario) noexcept {
+void GroundEnemy::process_mario_collision(Collisionable* mario) noexcept {
 	if (mario->get_speed().v > 0 && mario->get_speed().v != V_ACCELERATION) {
 		kill();
 	} else {
@@ -31,7 +30,7 @@ void Enemy::process_mario_collision(Collisionable* mario) noexcept {
 	}
 }
 
-void Enemy::process_vertical_static_collision(Rect* obj) noexcept {
+void GroundEnemy::process_vertical_static_collision(Rect* obj) noexcept {
 	// Проверка: не свалился ли враг с корабля. 
 	// Т.е., если он на краю, то он должен разверуться 
 	// и побежать в обратную сторону.

@@ -1,7 +1,10 @@
 target_sources(${PROJECT_NAME}
 	PRIVATE
 		full_box.cpp
-		enemy.cpp
+		flying_platform.cpp
+		ground_enemy.cpp
+		jumping_enemy.cpp
+		flying_enemy.cpp
 		mario.cpp
 		money.cpp
 )

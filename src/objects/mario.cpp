@@ -1,4 +1,5 @@
 #include "mario.hpp"
+#include "flying_platform.hpp"
 
 #include "map_movable.hpp"
 
@@ -39,4 +40,8 @@ void Mario::process_vertical_static_collision(Rect* obj) noexcept {
 		top_left.y -= vspeed;
 	}
 	vspeed = 0;
+}
+
+void Mario::set_hspeed(const float hspeed) noexcept {
+	this->hspeed = hspeed;
 }
