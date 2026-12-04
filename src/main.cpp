@@ -29,6 +29,7 @@
 #include "mario.hpp"
 #include "os_control_settings.hpp"
 #include "ui_factory.hpp"
+#include "app_factory.hpp"
 
 #if defined(QT_UI)
 	#include "qt_app_factory.hpp"
@@ -46,25 +47,27 @@ int main(int argc, char* argv[]) {
 	const int map_height = 30;
 	const int map_weight = 200;
 
+	biv::AppFactory* app_factory = nullptr;
+
 	#if defined(QT_UI)
-		biv::QtAppFactory app_factory;
+		app_factory = new biv::QtAppFactory();
 	#elif defined(WINDOWS_CONSOLE)
-		biv::WindowsAppFatory app_factory;
+		app_factory = new biv::WindowsAppFactory();
 	#elif defined(LINUX_CONSOLE)
-		biv::LinuxAppFactory app_factory;
+		app_factory = new biv::LinuxAppFactory();
 	#endif
 
-	app_factory.init_application(argc, argv);
+	app_factory->init_application(argc, argv);
 
-	biv::OSControlSettings* control_settings = app_factory.create_control_settings(map_height, map_weight);
-	biv::KeyBoard* keyboard = app_factory.create_keyboard();
-	const std::chrono::milliseconds frame_delay = app_factory.get_frame_delay();
+	biv::OSControlSettings* control_settings = app_factory->create_control_settings(map_height, map_weight);
+	biv::KeyBoard* keyboard = app_factory->create_keyboard();
+	const std::chrono::milliseconds frame_delay = app_factory->get_frame_delay();
 	
 	control_settings->init();
 	keyboard->on();
 	
 	biv::Game game;
-	biv::UIFactory* ui_factory = app_factory.create_ui_factory(&game); 
+	biv::UIFactory* ui_factory = app_factory->create_ui_factory(&game); 
 	biv::GameMap* game_map = ui_factory->get_game_map(map_height, map_weight);
 	biv::GameLevel* game_level = new biv::FirstLevel(ui_factory);
 	biv::Mario* mario = ui_factory->get_mario();
@@ -150,4 +153,11 @@ int main(int argc, char* argv[]) {
 	);
 	
 	// 6. Завершение
+	delete ui_factory;
+	delete control_settings;
+	delete keyboard;
+	delete game_level;
+	delete app_factory;
+
+	return 0;
 }
